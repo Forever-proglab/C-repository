@@ -2,69 +2,56 @@
 #include <math.h>
 #include <string>
 using namespace std;
-int main(){
+int main() {
     setlocale(LC_ALL, "Russian");
-    double m=0;
-    long long int N, i, j, n, i1=0, j1=0;
+           // максимальный размер матрицы
+    long long int n, i, j, k;
 
-    cout << "N="; cin >> N;
+    cout << "Введите порядок матрицы: "; cin >> n;
 
-    double a[N][N], b[(N*N)];
+    double d[n][n];              // исходная матрица
+    double b[n * n];             // одномерный массив из N*N элементов
 
-    for (i=0; i<N; i++)
-        for (j=0; j<N; j++){
-            cout <<"Элемент "<<i+1<<" строки и "<<j+1<<" столбца матрицы равен "; cin>>a[i][j];
+    for (i=0; i<n; i++)
+        for (j=0; j<n; j++){
+            cout <<"Элемент "<<i+1<<" строки и "<<j+1<<" столбца матрицы равен "; cin>>d[i][j];
         }
-    cout << "Матрица a: \n";
-    for (i=0; i<N; i++){
-        for (j=0; j<N; j++){
-            cout << a[i][j]<<' ';
+    cout << "Матрица d: \n";
+    for (i=0; i<n; i++){
+        for (j=0; j<n; j++){
+            cout << d[i][j]<<' ';
         }
         cout << "\n";
     }
 
+    // Формируем массив b в порядке с рисунка:
+    // старт — правый верхний угол, далее движение "змейкой-спиралью".
+    k = 0;
+    i = 0, j = n - 1;           // индексы текущего элемента
+    b[k++] = d[i][j];
 
-    do
-    {
-        for (i=0, j=N-1, n=0; j>=j1; n++){
-            if (n>=(N*N)) break;
-            b[n]=a[i][j];
-            if (j==j1) break;
-            j--;
+    for (int m = n - 1; m >= 1; m--) {
+        if ((n - 1 - m) % 2 == 0) {
+            // 1) влево на m
+            for (int s = 0; s < m; s++) { j--; b[k++] = d[i][j]; }
+            // 2) вниз на m
+            for (int s = 0; s < m; s++) { i++; b[k++] = d[i][j]; }
+            // 3) вправо на 1
+            j++; b[k++] = d[i][j];
+        } else {
+            // 1) вверх на m
+            for (int s = 0; s < m; s++) { i--; b[k++] = d[i][j]; }
+            // 2) вправо на m
+            for (int s = 0; s < m; s++) { j++; b[k++] = d[i][j]; }
+            // 3) вниз на 1
+            i++; b[k++] = d[i][j];
         }
-        i++;
-        n++; if (n>=(N*N)) break;
-        for (i, n; (N-1)>=i; n++){
-            if (n>=(N*N)) break;
-            b[n]=a[i][j];
-            if (i==(N-1)) break;
-            i++;
-        }
-        j++;
-        n++; if (n>=(N*N)) break;
-        b[n]=a[i][j]; 
-        n++; if (n>=(N*N)) break;
-        i1++; j1++;
-        for (i, n; i1<=i; n++){
-            if (n>=(N*N)) break;
-            b[n]=a[i][j];
-            if (i==i1) break;
-            i--;
-        }
-        n++; if (n>=(N*N)) break;
-        for (j, n; j<=(N-1); n++){
-            if (n>=(N*N)) break;
-            b[n]=a[i][j];
-            if (j==(N-1)) break;
-            j++;
-        }
-        n++; if (n>=(N*N)) break; i++;
-        b[n]=a[i][j];
-        n++;
-    } while ((N*N)>n);
-    cout << "Массив b:\n";
-    for (n=0; n<(N*N); n++){
-        cout << b[n]<<' ';
     }
+
+    cout << "\nМассив b:\n";
+    for (long long int q = 0; q < n * n; q++)
+        cout << b[q] << " ";
+    cout << endl;
+
     return 0;
 }
