@@ -23,34 +23,42 @@ int main(){
         cout << "\n";
     }
 
+
     do
     {
-        for (i=i1, j=N-1, n=0; j>=j1; j--, n++){
+        for (i=0, j=N-1, n=0; j>=j1; n++){
             if (n>=(N*N)) break;
             b[n]=a[i][j];
+            if (j==j1) break;
+            j--;
         }
-        j=j1; i1++;
+        i++;
         n++; if (n>=(N*N)) break;
-        for (i=i1, n; (N-1)>=i; i++, n++){
+        for (i, n; (N-1)>=i; n++){
             if (n>=(N*N)) break;
             b[n]=a[i][j];
+            if (i==(N-1)) break;
+            i++;
         }
-        i--; i1=i; j1++; j=j1;
+        j++;
         n++; if (n>=(N*N)) break;
-        b[n]=a[i][j1]; 
+        b[n]=a[i][j]; 
         n++; if (n>=(N*N)) break;
-        for (i, n; i1<i; n++){
+        i1++; j1++;
+        for (i, n; i1<=i; n++){
             if (n>=(N*N)) break;
-            b[n]=a[i][j1];
+            b[n]=a[i][j];
+            if (i==i1) break;
             i--;
         }
         n++; if (n>=(N*N)) break;
-        for (j=j1, i++, n; j<N; n++){
+        for (j, n; j<=(N-1); n++){
             if (n>=(N*N)) break;
             b[n]=a[i][j];
+            if (j==(N-1)) break;
             j++;
         }
-        n++; if (n>=(N*N)) break; j--; i++;
+        n++; if (n>=(N*N)) break; i++;
         b[n]=a[i][j];
         n++;
     } while ((N*N)>n);
