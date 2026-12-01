@@ -4,7 +4,7 @@
 using namespace std;
 int main() {
     setlocale(LC_ALL, "Russian");
-    long long int n, i, j, k;
+    long long int n, i, j, k, h=1;
 
     cout << "Введите порядок матрицы: "; cin >> n;
 
@@ -22,12 +22,11 @@ int main() {
         }
         cout << "\n";
     }
-
+    cout << "\n";
     k = 0;
     i = 0, j = n - 1;         
     b[k++] = d[i][j];
-
-    for (int m = n - 1; m >= 1; m--) {
+    for (int m = n - 1, h; m >= 1; m--, h++) {
         if ((n - 1 - m) % 2 == 0) {
             
             for (int s = 0; s < m; s++) { j--; b[k++] = d[i][j]; }
@@ -43,7 +42,15 @@ int main() {
             
             i++; b[k++] = d[i][j];
         }
+        /*for (long int q=h; q<=(n-1); q++){
+            for (long int p=h; p<=(n-1); p++){
+                cout << d[q][p]<<' ';
+            }
+            cout << "\n";
+        }
+        cout << "\n";*/
     }
+    //cout << d[n-1][n-1];
 
     cout << "\nМассив b:\n";
     for (long long int q = 0; q < n * n; q++)
