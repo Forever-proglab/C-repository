@@ -43,10 +43,10 @@ int main() {
             }
         }
         for (i=0; i<m; i++){
-        for (j=0; j<m; j++){
-            A[i][j]=B[i][j];
+            for (j=0; j<m; j++){
+                A[i][j]=B[i][j];
+            }
         }
-    }
         cout << "Матрица A "<< n1 <<" степени:\n";
         for (i=0; i<m; i++){
         for (j=0; j<m; j++){
