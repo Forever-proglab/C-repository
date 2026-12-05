@@ -2,6 +2,7 @@
 #include <math.h>
 #include <string>
 using namespace std;
+const long int N=900;
 struct student
     {
         string name;
@@ -22,7 +23,6 @@ void output(student stud, int m)
 }
 int main(){
         setlocale(LC_ALL, "Russian");
-    const long int N=900;
     student st[N];
     int n, i, k=0; string gr;
     cout << "Число задолжников-"; cin >> n;

@@ -1,13 +1,12 @@
 #include <iostream>
 #include <math.h>
 #include <string>
+#include <clocale>
 using namespace std;
 int main() {
     setlocale(LC_ALL, "Russian");
     long long int n, n1, m, i, j;
 
-    cout << "Введите порядок матрицы A: "; cin >> m;
-    cout << "n="; cin >> n;
     double A[m][m],C[m][m],B[m][m],A1[m][m];             
 
     for (i=0; i<m; i++)
@@ -43,10 +42,10 @@ int main() {
             }
         }
         for (i=0; i<m; i++){
-            for (j=0; j<m; j++){
-                A[i][j]=B[i][j];
-            }
+        for (j=0; j<m; j++){
+            A[i][j]=B[i][j];
         }
+    }
         cout << "Матрица A "<< n1 <<" степени:\n";
         for (i=0; i<m; i++){
         for (j=0; j<m; j++){
