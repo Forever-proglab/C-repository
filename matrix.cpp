@@ -42,15 +42,7 @@ int main() {
             
             i++; b[k++] = d[i][j];
         }
-        /*for (long int q=h; q<=(n-1); q++){
-            for (long int p=h; p<=(n-1); p++){
-                cout << d[q][p]<<' ';
-            }
-            cout << "\n";
-        }
-        cout << "\n";*/
     }
-    //cout << d[n-1][n-1];
 
     cout << "\nМассив b:\n";
     for (long long int q = 0; q < n * n; q++)
