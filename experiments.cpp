@@ -4,16 +4,16 @@
 #include <clocale>
 using namespace std;
 long int n, n1, m, i, j;
-void inputArray(double (*)[20]);
+void inputArray(double (*)[20], string S);
 void printArray(double (*)[20]);
 void multiArrays(double (*)[20], double (*)[20], double (*)[20]);
 void expArray(double (*)[20], double (*)[20]);
 void sumArrays(double (*)[20], double (*)[20], double (*)[20]);
 void addArray(double (*)[20], double (*)[20]);
-void inputArray(double (*A)[20]) {
+void inputArray(double (*A)[20], string S) {
     for (i=0; i<m; i++)
         for (j=0; j<m; j++){
-            cout <<"Элемент "<<i+1<<" строки и "<<j+1<<" столбца матрицы равен "; cin>>A[i][j];
+            cout <<"Элемент "<<i+1<<" строки и "<<j+1<<" столбца матрицы "<<S<<" равен "; cin>>A[i][j];
         }
 }
 void printArray(double (*a)[20]) {
@@ -77,7 +77,7 @@ int main() {
     double A[20][20],C[20][20],A1[20][20];    
     cout << "Введите порядок матрицы A: "; cin >> m;
     cout << "n="; cin >> n;
-    inputArray(A);
+    inputArray(A, "A");
     cout << "Матрица A: \n";
     printArray(A);
     for (i=0; i<m; i++){
