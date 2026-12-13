@@ -2,6 +2,7 @@
 #include <math.h>
 #include <string>
 #include <clocale>
+#include <fstream>
 using namespace std;
 
 long int n, n1, m, i, j;
@@ -25,6 +26,7 @@ struct FIRMA
     WORK task;
     long int number_of_account;
     string name_of_company;
+    double amount_of_work;
 
 };
 
