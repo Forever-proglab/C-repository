@@ -4,7 +4,10 @@
 #include <clocale>
 #include <fstream>
 using namespace std;
-
+fstream both;
+ifstream infile;
+ofstream outfile;
+void Loadfromfile();
 struct date
 {
     int day;
