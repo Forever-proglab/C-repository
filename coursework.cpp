@@ -5,8 +5,6 @@
 #include <fstream>
 using namespace std;
 
-long int n, n1, m, i, j;
-
 struct date
 {
     int day;
@@ -29,10 +27,23 @@ struct FIRMA
     double amount_of_work;
 
 };
-
 int main() {
     setlocale(LC_ALL, "Russian");
-    cout << "ip";
+    int j;
+    while (1)
+    {
+        cout << "j="; cin >> j;
+        switch (j)
+        {
+            case 1:
+                cout << "ip\n";
+                break;
     
+            default:
+                cout << "Пункта с номером " << j <<" нет\n";
+                break;
+        }    
+    }
+
     return 0;
 }
