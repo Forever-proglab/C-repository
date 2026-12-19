@@ -28,7 +28,7 @@ void multiArrays(double (*A)[20], double (*A1)[20], double (*C)[20]) {
     double b[20][20];
     for (i=0; i<m; i++){
             for (j=0; j<m; j++){
-                long int c = 0;
+                double c = 0;
                 for (long int j1=0; j1<m; j1++){
                     c+=(A[i][j1]*A1[j1][j]);
                 }
@@ -45,7 +45,7 @@ void expArray(double (*a)[20], double (*a1)[20]) {
     double b[20][20];
     for (i=0; i<m; i++){
             for (j=0; j<m; j++){
-                long int c = 0;
+                double c = 0;
                 for (long int j1=0; j1<m; j1++){
                     c+=(a[i][j1]*a1[j1][j]);
                 }
