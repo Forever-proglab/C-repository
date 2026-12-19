@@ -4,12 +4,12 @@
 #include <clocale>
 using namespace std;
 long int n, n1, m, i, j;
-void inputArray(double (*)[20], string S);
-void printArray(double (*)[20]);
-void multiArrays(double (*)[20], double (*)[20], double (*)[20]);
-void expArray(double (*)[20], double (*)[20]);
-void sumArrays(double (*)[20], double (*)[20], double (*)[20]);
-void addArray(double (*)[20], double (*)[20]);
+void inputArray(double (*a)[20], string S);
+void printArray(double (*a)[20]);
+void multiArrays(double (*A)[20], double (*A1)[20], double (*C)[20]);
+void expArray(double (*a)[20], double (*a1)[20]);
+void sumArrays(double (*A)[20], double (*B)[20], double (*C)[20]);
+void addArray(double (*a)[20], double (*c)[20]);
 void inputArray(double (*A)[20], string S) {
     for (i=0; i<m; i++)
         for (j=0; j<m; j++){
