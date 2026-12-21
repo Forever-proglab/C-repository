@@ -35,7 +35,7 @@ int main() {
     int j;
     while (1)
     {
-        cout << "j="; cin >> j;
+        cout << "Введите номер функции:"; cin >> j;
         switch (j)
         {
             case 1:
