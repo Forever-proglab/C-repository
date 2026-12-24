@@ -61,7 +61,7 @@ bool parseLine(char* buf, FIRMA& r) {
 // ---------- 1. Чтение из файла ----------
 void loadDatabase(FIRMA arr[], int& n) {
     ifstream f(DB_FILE);
-    if (!f) {
+    if (f.fail()) {
         cout << "Не удалось открыть файл " << DB_FILE << ". Файл пустой или отсутствует." << endl;
         n = 0;
         return;
