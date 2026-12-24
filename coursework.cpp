@@ -17,20 +17,20 @@ struct date
     int year;
     double hours;
 };
-const int MAX = 200;
+const int MAX = 300;
 const char DB_FILE[] = "scheta.txt";
 
 // Структура WORK: вид работы, единица измерения, стоимость за единицу
 struct WORK {
-    char type[50];
-    char unit[20];
+    char type[60];
+    char unit[40];
     double price;
 };
 
 // Структура FIRMA: содержит поле типа WORK и дополнительные поля
 struct FIRMA {
     int number;        // номер счёта
-    char name[50];     // название фирмы
+    char name[60];     // название фирмы
     WORK work;         // вид работы
     int day, month, year; // дата исполнения работы
     double volume;     // объём выполненной работы
