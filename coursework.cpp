@@ -6,6 +6,12 @@
 #include <cstring>
 #include <cstdlib>
 #include <cstdio>
+#include <iomanip>
+#include <string.h>
+#include <iostream>
+#include <iomanip>
+#include <string>
+#include <sstream>
 using namespace std;
 fstream both;
 ifstream infile;
@@ -32,7 +38,9 @@ struct FIRMA {
     int number;        // номер счёта
     char name[60];     // название фирмы
     WORK work;         // вид работы
-    int day, month, year; // дата исполнения работы
+    int day;
+    int month;
+    int year; // дата исполнения работы
     double volume;     // объём выполненной работы
 };
 
@@ -41,6 +49,53 @@ struct WorkCount {
     char type[50];
     int count;
 };
+// ---------- вспомогательные функции для ровных колонок ----------
+
+// Видимая длина строки: кириллица в UTF-8 занимает 2 байта на символ,
+// поэтому считаем только "начальные" байты (не продолжения 10xxxxxx)
+int visLen(const string& s) {
+    int w = 0;
+    for (unsigned char c : s)
+        if ((c & 0xC0) != 0x80) ++w;
+    return w;
+}
+
+// Текст: дополнить пробелами СПРАВА до нужной ширины
+string padL(const string& s, int width) {
+    int w = visLen(s);
+    if (w >= width) return s;
+    return s + string(width - w, ' ');
+}
+
+// Числа: дополнить пробелами СЛЕВА (выравнивание по правому краю)
+string padR(const string& s, int width) {
+    int w = visLen(s);
+    if (w >= width) return s;
+    return string(width - w, ' ') + s;
+}
+
+// ---------- ячейки таблицы ----------
+
+string cellText(const string& s, int width) { return padL(s, width); }
+string cellNum(double v, int width, int prec = 2) {
+    ostringstream oss;
+    oss << fixed << setprecision(prec) << v;
+    return padR(oss.str(), width);
+}
+string cellNum(int v, int width) {
+    return padR(to_string(v), width);
+}
+
+// ---------- ширины колонок (меняй только здесь) ----------
+// Итог: 1+7+1+26+1+16+1+16+1+16+1+12+1+16+1+16+1 = 133 символа
+const int W_NUM    = 7;
+const int W_NAME   = 26;
+const int W_TYPE   = 16;
+const int W_UNIT   = 16;
+const int W_PRICE  = 16;
+const int W_DATE   = 12;
+const int W_VOLUME = 16;
+const int W_SUM    = 16;
 
 // Разбор одной строки файла: номер;фирма;работа;ед.изм.;цена;день;месяц;год;объём
 bool parseLine(char* buf, FIRMA& r) {
@@ -77,6 +132,49 @@ void loadDatabase(FIRMA arr[], int& n) {
     cout << "Загружено записей: " << n << endl;
 }
 
+void printSeparator() {
+    cout << "+" << string(W_NUM, '-')
+         << "+" << string(W_NAME, '-')
+         << "+" << string(W_TYPE, '-')
+         << "+" << string(W_UNIT, '-')
+         << "+" << string(W_PRICE, '-')
+         << "+" << string(W_DATE, '-')
+         << "+" << string(W_VOLUME, '-')
+         << "+" << string(W_SUM, '-')
+         << "+" << "\n";
+}
+
+void printHeader() {
+    printSeparator();
+    cout << "|" << cellText("N", W_NUM)
+         << "|" << cellText("Фирма", W_NAME)
+         << "|" << cellText("Вид работы", W_TYPE)
+         << "|" << cellText("Ед.изм.", W_UNIT)
+         << "|" << cellText("Цена, руб.", W_PRICE)
+         << "|" << cellText("Дата", W_DATE)
+         << "|" << cellText("Объём", W_VOLUME)
+         << "|" << cellText("Сумма, руб.", W_SUM)
+         << "|\n";
+    printSeparator();
+}
+
+void printRecord(const FIRMA& r) {
+    double sum = r.work.price * r.volume;
+
+    ostringstream ds;
+    ds << r.day << "-" << r.month << "-" << r.year;
+
+    cout << "|" << cellNum(r.number, W_NUM)
+         << "|" << cellText(r.name, W_NAME)
+         << "|" << cellText(r.work.type, W_TYPE)
+         << "|" << cellText(r.work.unit, W_UNIT)
+         << "|" << cellNum(r.work.price, W_PRICE)
+         << "|" << padR(ds.str(), W_DATE)
+         << "|" << cellNum(r.volume, W_VOLUME)
+         << "|" << cellNum(sum, W_SUM)
+         << "|\n";
+}
+
 // ---------- 2. Сохранение результатов обработки в файл ----------
 void saveList(const FIRMA arr[], int n, const char* fname) {
     ofstream f(fname);
@@ -84,31 +182,62 @@ void saveList(const FIRMA arr[], int n, const char* fname) {
         cout << "Не удалось открыть файл для записи: " << fname << endl;
         return;
     }
+    f << "+" << string(W_NUM, '-')
+         << "+" << string(W_NAME, '-')
+         << "+" << string(W_TYPE, '-')
+         << "+" << string(W_UNIT, '-')
+         << "+" << string(W_PRICE, '-')
+         << "+" << string(W_DATE, '-')
+         << "+" << string(W_VOLUME, '-')
+         << "+" << string(W_SUM, '-')
+         << "+" << "\n";
+    f << "|" << cellText("N", W_NUM)
+         << "|" << cellText("Фирма", W_NAME)
+         << "|" << cellText("Вид работы", W_TYPE)
+         << "|" << cellText("Ед.изм.", W_UNIT)
+         << "|" << cellText("Цена, руб.", W_PRICE)
+         << "|" << cellText("Дата", W_DATE)
+         << "|" << cellText("Объём", W_VOLUME)
+         << "|" << cellText("Сумма, руб.", W_SUM)
+         << "|\n";
+    f << "+" << string(W_NUM, '-')
+         << "+" << string(W_NAME, '-')
+         << "+" << string(W_TYPE, '-')
+         << "+" << string(W_UNIT, '-')
+         << "+" << string(W_PRICE, '-')
+         << "+" << string(W_DATE, '-')
+         << "+" << string(W_VOLUME, '-')
+         << "+" << string(W_SUM, '-')
+         << "+" << "\n";
     for (int i = 0; i < n; i++) {
-        f << arr[i].number << ";" << arr[i].name << ";" << arr[i].work.type << ";"
-          << arr[i].work.unit << ";" << arr[i].work.price << ";"
-          << arr[i].day << ";" << arr[i].month << ";" << arr[i].year << ";"
-          << arr[i].volume << endl;
-    }
+        double cost = (arr[i].work.price) * arr[i].volume;
+        FIRMA r = arr[i];
+        ostringstream ds;
+    ds << r.day << "-" << r.month << "-" << r.year;
+
+    f << "|" << cellNum(r.number, W_NUM)
+         << "|" << cellText(r.name, W_NAME)
+         << "|" << cellText(r.work.type, W_TYPE)
+         << "|" << cellText(r.work.unit, W_UNIT)
+         << "|" << cellNum(r.work.price, W_PRICE)
+         << "|" << padR(ds.str(), W_DATE)
+         << "|" << cellNum(r.volume, W_VOLUME)
+         << "|" << cellNum(cost, W_SUM)
+         << "|\n";
+}
+    f << "+" << string(W_NUM, '-')
+         << "+" << string(W_NAME, '-')
+         << "+" << string(W_TYPE, '-')
+         << "+" << string(W_UNIT, '-')
+         << "+" << string(W_PRICE, '-')
+         << "+" << string(W_DATE, '-')
+         << "+" << string(W_VOLUME, '-')
+         << "+" << string(W_SUM, '-')
+         << "+" << "\n";
     f.close();
     cout << "Результат сохранён в файл " << fname << endl;
 }
 
-// ---------- 5. Вывод одной записи на экран ----------
-void printRecord(const FIRMA& r) {
-    double sum = r.work.price * r.volume;
-    printf("%-8d %-20s %-26s %-9s %8.2f  %02d.%02d.%04d  %8.2f %12.2f\n",
-           r.number, r.name, r.work.type, r.work.unit,
-           r.work.price, r.day, r.month, r.year, r.volume, sum);
-}
-
-void printHeader() {
-    cout << "\n";
-    cout <<  "Номер счётa"<<"   Фирма   "<<"     Вид работы"<<"   Ед.изм."<<"     Цена, руб."<<"         Дата"<<"        Объём    "<<"    Сумма, руб.\n";
-    cout << "---------------------------------------------------------------------------------------------------\n";
-}
-
-// ---------- 5. Вывод на экран данных и результатов обработки ----------
 void printAll(const FIRMA arr[], int n) {
     if (n == 0) {
         cout << "Данных нет. Сначала загрузите файл." << endl;
@@ -116,14 +245,15 @@ void printAll(const FIRMA arr[], int n) {
     }
     printHeader();
     for (int i = 0; i < n; i++) printRecord(arr[i]);
-    cout << "---------------------------------------------------------------------------------------------------\n";
+    printSeparator();
     cout << "Всего записей: " << n << endl;
 }
+
 
 // ---------- 3. Добавление записи ----------
 void addRecord(FIRMA arr[], int& n) {
     if (n >= MAX) {
-        cout << "Массив заполнен, добавить запись нельзя." << endl;
+        cout << "Массив структур заполнен, добавить запись нельзя." << endl;
         return;
     }
     FIRMA r;
@@ -210,7 +340,8 @@ void printWorkCounts(const FIRMA arr[], int n) {
             strncpy(wc[m].type, arr[i].work.type, 49); wc[m].type[49] = '\0';
             wc[m].count = 1;
             m++;
-        } else {
+        } 
+        else {
             wc[found].count++;
         }
     }
@@ -221,17 +352,20 @@ void printWorkCounts(const FIRMA arr[], int n) {
             }
     cout << "\nПеречень видов работ (по убыванию количества):\n";
     for (int i = 0; i < m; i++)
-        printf("%-30s %d счетов\n", wc[i].type, wc[i].count);
+        cout << wc[i].type<< " ---- "<< wc[i].count<<" счетов"<< endl;
     ofstream f("work_types.txt");
+
+    f << "Перечень видов работ (по убыванию количества):\n";
     for (int i = 0; i < m; i++)
-        f << wc[i].type << ";" << wc[i].count << endl;
+        f << wc[i].type<< " ---- "<< wc[i].count<<" счетов"<< endl;
     f.close();
     cout << "Результат сохранён в файл work_types.txt" << endl;
 }
 
-// Ключ для сравнения дат: год*10000 + месяц*100 + день
-long dateKey(const FIRMA& r) {
-    return (long)r.year * 10000L + r.month * 100L + r.day;
+// Ключ для сравнения дат
+double dateKey(const FIRMA& r) {
+    double n = (r.year)*365 + (r.month)*31 + (r.day);
+    return n;
 }
 
 // ---------- 9. Поиск по названию фирмы (результат отсортирован по дате исполнения) ----------
