@@ -174,15 +174,15 @@ void printRecord(const FIRMA& r, int i, int n) {
          << "|" << cellNum(sum, W_SUM)
          << "|\n";
         if (i < (n-1))
-         cout << "-" << string(W_NUM, '-')
-         << "-" << string(W_NAME, '-')
-         << "-" << string(W_TYPE, '-')
-         << "-" << string(W_UNIT, '-')
-         << "-" << string(W_PRICE, '-')
-         << "-" << string(W_DATE, '-')
-         << "-" << string(W_VOLUME, '-')
-         << "-" << string(W_SUM, '-')
-         << "-" << "\n";
+         cout << "+" << string(W_NUM, '-')
+         << "+" << string(W_NAME, '-')
+         << "+" << string(W_TYPE, '-')
+         << "+" << string(W_UNIT, '-')
+         << "+" << string(W_PRICE, '-')
+         << "+" << string(W_DATE, '-')
+         << "+" << string(W_VOLUME, '-')
+         << "+" << string(W_SUM, '-')
+         << "+" << "\n";
 }
 
 // ---------- 2. Сохранение результатов обработки в файл ----------
@@ -235,15 +235,15 @@ void saveScheta(const FIRMA arr[], int n, const char* fname) {
          << "|" << cellNum(cost, W_SUM)
          << "|\n";
         if (i < (n-1))
-         f << "-" << string(W_NUM, '-')
-         << "-" << string(W_NAME, '-')
-         << "-" << string(W_TYPE, '-')
-         << "-" << string(W_UNIT, '-')
-         << "-" << string(W_PRICE, '-')
-         << "-" << string(W_DATE, '-')
-         << "-" << string(W_VOLUME, '-')
-         << "-" << string(W_SUM, '-')
-         << "-" << "\n";
+         f << "+" << string(W_NUM, '-')
+         << "+" << string(W_NAME, '-')
+         << "+" << string(W_TYPE, '-')
+         << "+" << string(W_UNIT, '-')
+         << "+" << string(W_PRICE, '-')
+         << "+" << string(W_DATE, '-')
+         << "+" << string(W_VOLUME, '-')
+         << "+" << string(W_SUM, '-')
+         << "+" << "\n";
 }
     f << "+" << string(W_NUM, '-')
          << "+" << string(W_NAME, '-')
@@ -306,15 +306,15 @@ void saveList(const FIRMA arr[], int n, const char* fname) {
          << "|" << cellNum(cost, W_SUM)
          << "|\n";
         if (i < (n-1))
-         f << "-" << string(W_NUM, '-')
-         << "-" << string(W_NAME, '-')
-         << "-" << string(W_TYPE, '-')
-         << "-" << string(W_UNIT, '-')
-         << "-" << string(W_PRICE, '-')
-         << "-" << string(W_DATE, '-')
-         << "-" << string(W_VOLUME, '-')
-         << "-" << string(W_SUM, '-')
-         << "-" << "\n";
+         f << "+" << string(W_NUM, '-')
+         << "+" << string(W_NAME, '-')
+         << "+" << string(W_TYPE, '-')
+         << "+" << string(W_UNIT, '-')
+         << "+" << string(W_PRICE, '-')
+         << "+" << string(W_DATE, '-')
+         << "+" << string(W_VOLUME, '-')
+         << "+" << string(W_SUM, '-')
+         << "+" << "\n";
 }
     f << "+" << string(W_NUM, '-')
          << "+" << string(W_NAME, '-')
@@ -464,10 +464,10 @@ void sortByNumber(FIRMA arr[], int n) {
     if (n == 0) { cout << "Данных нет." << endl; return; }
     for (int i = 0; i < n - 1; i++)
         for (int j = 0; j < n - 1 - i; j++)
-            if (arr[j].number > arr[j + 1].number) {
+            if ((arr[j].work.price * arr[j].volume) < (arr[j+1].work.price * arr[j+1].volume)) {
                 FIRMA tmp = arr[j]; arr[j] = arr[j + 1]; arr[j + 1] = tmp;
             }
-    cout << "\nСписок, отсортированный по номеру счёта:\n";
+    cout << "\nСписок, отсортированный по стоимости работ от большего к меньшему:\n";
     printAll(arr, n);
     saveList(arr, n, "sorted_by_number.txt");
 }
