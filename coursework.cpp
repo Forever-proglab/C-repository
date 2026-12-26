@@ -88,12 +88,12 @@ string cellNum(int v, int width) {
 
 // ---------- ширины колонок (меняй только здесь) ----------
 // Итог: 1+7+1+26+1+16+1+16+1+16+1+12+1+16+1+16+1 = 133 символа
-const int W_NUM    = 7;
+const int W_NUM    = 10;
 const int W_NAME   = 26;
-const int W_TYPE   = 16;
+const int W_TYPE   = 30;
 const int W_UNIT   = 16;
 const int W_PRICE  = 16;
-const int W_DATE   = 12;
+const int W_DATE   = 20;
 const int W_VOLUME = 16;
 const int W_SUM    = 16;
 
@@ -364,10 +364,10 @@ void addRecord(FIRMA arr[], int& n) {
     if (!can){
         return;
     }
-    cout << "Номер счёта: ";
-    cin >> r.number;
+    r.number = arr[n-1].number + 1;
+    cout << "Номер нового счёта - "<< r.number;
     cin.ignore(10000, '\n');
-    cout << "Название фирмы: ";
+    cout << "\nНазвание фирмы: ";
     cin.getline(r.name, 50);
     cout << "Вид работы: ";
     cin.getline(r.work.type, 50);
