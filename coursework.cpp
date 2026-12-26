@@ -158,7 +158,7 @@ void printHeader() {
     printSeparator();
 }
 
-void printRecord(const FIRMA& r) {
+void printRecord(const FIRMA& r, int i, int n) {
     double sum = r.work.price * r.volume;
 
     ostringstream ds;
@@ -173,9 +173,90 @@ void printRecord(const FIRMA& r) {
          << "|" << cellNum(r.volume, W_VOLUME)
          << "|" << cellNum(sum, W_SUM)
          << "|\n";
+        if (i < (n-1))
+         cout << "-" << string(W_NUM, '-')
+         << "-" << string(W_NAME, '-')
+         << "-" << string(W_TYPE, '-')
+         << "-" << string(W_UNIT, '-')
+         << "-" << string(W_PRICE, '-')
+         << "-" << string(W_DATE, '-')
+         << "-" << string(W_VOLUME, '-')
+         << "-" << string(W_SUM, '-')
+         << "-" << "\n";
 }
 
 // ---------- 2. Сохранение результатов обработки в файл ----------
+void saveScheta(const FIRMA arr[], int n, const char* fname) {
+    ofstream f(fname);
+    if (!f) {
+        cout << "Не удалось открыть файл для записи: " << fname << endl;
+        return;
+    }
+    f << "+" << string(W_NUM, '-')
+         << "+" << string(W_NAME, '-')
+         << "+" << string(W_TYPE, '-')
+         << "+" << string(W_UNIT, '-')
+         << "+" << string(W_PRICE, '-')
+         << "+" << string(W_DATE, '-')
+         << "+" << string(W_VOLUME, '-')
+         << "+" << string(W_SUM, '-')
+         << "+" << "\n";
+    f << "|" << cellText("N", W_NUM)
+         << "|" << cellText("Фирма", W_NAME)
+         << "|" << cellText("Вид работы", W_TYPE)
+         << "|" << cellText("Ед.изм.", W_UNIT)
+         << "|" << cellText("Цена, руб.", W_PRICE)
+         << "|" << cellText("Дата", W_DATE)
+         << "|" << cellText("Объём", W_VOLUME)
+         << "|" << cellText("Сумма, руб.", W_SUM)
+         << "|\n";
+    f << "+" << string(W_NUM, '-')
+         << "+" << string(W_NAME, '-')
+         << "+" << string(W_TYPE, '-')
+         << "+" << string(W_UNIT, '-')
+         << "+" << string(W_PRICE, '-')
+         << "+" << string(W_DATE, '-')
+         << "+" << string(W_VOLUME, '-')
+         << "+" << string(W_SUM, '-')
+         << "+" << "\n";
+    for (int i = 0; i < n; i++) {
+        double cost = (arr[i].work.price) * arr[i].volume;
+        FIRMA r = arr[i];
+        ostringstream ds;
+    ds << r.day << "-" << r.month << "-" << r.year;
+
+     f << "|" << cellNum(r.number, W_NUM)
+         << "|" << cellText(r.name, W_NAME)
+         << "|" << cellText(r.work.type, W_TYPE)
+         << "|" << cellText(r.work.unit, W_UNIT)
+         << "|" << cellNum(r.work.price, W_PRICE)
+         << "|" << padR(ds.str(), W_DATE)
+         << "|" << cellNum(r.volume, W_VOLUME)
+         << "|" << cellNum(cost, W_SUM)
+         << "|\n";
+        if (i < (n-1))
+         f << "-" << string(W_NUM, '-')
+         << "-" << string(W_NAME, '-')
+         << "-" << string(W_TYPE, '-')
+         << "-" << string(W_UNIT, '-')
+         << "-" << string(W_PRICE, '-')
+         << "-" << string(W_DATE, '-')
+         << "-" << string(W_VOLUME, '-')
+         << "-" << string(W_SUM, '-')
+         << "-" << "\n";
+}
+    f << "+" << string(W_NUM, '-')
+         << "+" << string(W_NAME, '-')
+         << "+" << string(W_TYPE, '-')
+         << "+" << string(W_UNIT, '-')
+         << "+" << string(W_PRICE, '-')
+         << "+" << string(W_DATE, '-')
+         << "+" << string(W_VOLUME, '-')
+         << "+" << string(W_SUM, '-')
+         << "+" << "\n";
+    f.close();
+    cout << "Результат сохранён в файл " << fname << endl;
+}
 void saveList(const FIRMA arr[], int n, const char* fname) {
     ofstream f(fname);
     if (!f) {
@@ -215,7 +296,7 @@ void saveList(const FIRMA arr[], int n, const char* fname) {
         ostringstream ds;
     ds << r.day << "-" << r.month << "-" << r.year;
 
-    f << "|" << cellNum(r.number, W_NUM)
+     f << "|" << cellNum(r.number, W_NUM)
          << "|" << cellText(r.name, W_NAME)
          << "|" << cellText(r.work.type, W_TYPE)
          << "|" << cellText(r.work.unit, W_UNIT)
@@ -224,6 +305,16 @@ void saveList(const FIRMA arr[], int n, const char* fname) {
          << "|" << cellNum(r.volume, W_VOLUME)
          << "|" << cellNum(cost, W_SUM)
          << "|\n";
+        if (i < (n-1))
+         f << "-" << string(W_NUM, '-')
+         << "-" << string(W_NAME, '-')
+         << "-" << string(W_TYPE, '-')
+         << "-" << string(W_UNIT, '-')
+         << "-" << string(W_PRICE, '-')
+         << "-" << string(W_DATE, '-')
+         << "-" << string(W_VOLUME, '-')
+         << "-" << string(W_SUM, '-')
+         << "-" << "\n";
 }
     f << "+" << string(W_NUM, '-')
          << "+" << string(W_NAME, '-')
@@ -244,11 +335,22 @@ void printAll(const FIRMA arr[], int n) {
         return;
     }
     printHeader();
-    for (int i = 0; i < n; i++) printRecord(arr[i]);
+    for (int i = 0; i < n; i++) printRecord(arr[i], i, n);
     printSeparator();
     cout << "Всего записей: " << n << endl;
-}
 
+}
+void printScheta(const FIRMA arr[], int n) {
+    if (n == 0) {
+        cout << "Данных нет. Сначала загрузите файл." << endl;
+        return;
+    }
+    printHeader();
+    for (int i = 0; i < n; i++) printRecord(arr[i], i, n);
+    printSeparator();
+    cout << "Всего записей: " << n << endl;
+    saveScheta(arr, n, "schetatable.txt");
+}
 
 // ---------- 3. Добавление записи ----------
 void addRecord(FIRMA arr[], int& n) {
@@ -257,6 +359,11 @@ void addRecord(FIRMA arr[], int& n) {
         return;
     }
     FIRMA r;
+    int can;
+    cout << "Если хотите отменить действие, введите 0\n"; cin >> can;
+    if (!can){
+        return;
+    }
     cout << "Номер счёта: ";
     cin >> r.number;
     cin.ignore(10000, '\n');
@@ -268,20 +375,38 @@ void addRecord(FIRMA arr[], int& n) {
     cin.getline(r.work.unit, 20);
     cout << "Стоимость за единицу: ";
     cin >> r.work.price;
-    cout << "Дата исполнения (день месяц год): ";
+    cout << "Дата исполнения (введите по порядку день, месяц, год через пробел либо на отдельных строках): ";
     cin >> r.day >> r.month >> r.year;
     cout << "Объём выполненной работы: ";
     cin >> r.volume;
     cin.ignore(10000, '\n');
     arr[n++] = r;
-    saveList(arr, n, DB_FILE);
-    cout << "Запись добавлена." << endl;
+    string fname = "scheta.txt";
+    ofstream f(fname);
+    if (!f) {
+        cout << "Не удалось открыть файл для записи: " << fname << endl;
+        return;
+    }
+    for (int i = 0; i < n; i++) {
+        f << arr[i].number << ";" << arr[i].name << ";" << arr[i].work.type << ";"
+          << arr[i].work.unit << ";" << arr[i].work.price << ";"
+          << arr[i].day << ";" << arr[i].month << ";" << arr[i].year << ";"
+          << arr[i].volume << endl;
+    }
+    f.close();
+    cout << "Результат сохранён в файл " << fname << endl;
+    cout << "Запись с номером "<< r.number << " добавлена." << endl;
 }
 
 // ---------- 4. Удаление записи ----------
 void deleteRecord(FIRMA arr[], int& n) {
     if (n == 0) {
         cout << "Данных нет, удалять нечего." << endl;
+        return;
+    }
+    int can;
+    cout << "Если хотите отменить действие, введите 0\n"; cin >> can;
+    if (!can){
         return;
     }
     int num;
@@ -297,8 +422,28 @@ void deleteRecord(FIRMA arr[], int& n) {
     }
     for (int i = pos; i < n - 1; i++) arr[i] = arr[i + 1];
     n--;
-    saveList(arr, n, DB_FILE);
-    cout << "Запись удалена." << endl;
+    string fname = "scheta.txt";
+    ofstream f(fname);
+    if (!f) {
+        cout << "Не удалось открыть файл для записи: " << fname << endl;
+        return;
+    }
+    for (int i = 0; i < n; i++) {
+        f << arr[i].number << ";" << arr[i].name << ";" << arr[i].work.type << ";"
+          << arr[i].work.unit << ";" << arr[i].work.price << ";"
+          << arr[i].day << ";" << arr[i].month << ";" << arr[i].year << ";"
+          << arr[i].volume << endl;
+    }
+    f.close();
+    cout << "Результат сохранён в файл " << fname << endl;
+    cout << "Запись с номером " << num <<" удалена." << endl;
+}
+void editRecord(FIRMA arr[], int& n){
+    if (n == 0) { 
+        cout << "Данных нет." << endl; return; 
+    }
+    int num; 
+    cout << "Введите номер записи"; cin >> num;
 }
 
 // ---------- 6. Алфавитная сортировка по названию фирмы ----------
@@ -372,8 +517,8 @@ double dateKey(const FIRMA& r) {
 void searchByFirmByDate(const FIRMA arr[], int n) {
     if (n == 0) { cout << "Данных нет." << endl; return; }
     char name[50];
-    cout << "Введите название фирмы (можно часть названия): ";
-    cin.getline(name, 50);
+    cout << "Введите название фирмы, вместо пробелов пишите _ : \n";
+    cin>>name;
     FIRMA tmp[MAX];
     int m = 0;
     for (int i = 0; i < n; i++)
@@ -396,8 +541,8 @@ void searchByFirmByDate(const FIRMA arr[], int n) {
 void searchByFirmByVolume(const FIRMA arr[], int n) {
     if (n == 0) { cout << "Данных нет." << endl; return; }
     char name[50];
-    cout << "Введите название фирмы (можно часть названия): ";
-    cin.getline(name, 50);
+    cout << "Введите название фирмы, вместо пробелов пишите _ : \n";
+    cin>>name;
     FIRMA tmp[MAX];
     int m = 0;
     for (int i = 0; i < n; i++)
@@ -430,14 +575,14 @@ int main() {
         
         cout << "\n================= ГЛАВНОЕ МЕНЮ =================\n";
         cout << "1 - Перезагрузить базу из файла\n";
-        cout << "2 - Добавить запись\n";
-        cout << "3 - Удалить запись\n";
-        cout << "4 - Вывести все данные на экран\n";
-        cout << "5 - Сортировка по названию фирмы (алфавитная)\n";
-        cout << "6 - Сортировка по номеру счёта (числовая)\n";
-        cout << "7 - Перечень видов работ с их числом\n";
-        cout << "8 - Поиск по фирме (сортировка по дате)\n";
-        cout << "9 - Поиск по фирме (сортировка по объёму работ)\n";
+        cout << "3 - Добавить запись\n";
+        cout << "4 - Удалить запись\n";
+        cout << "5 - Вывести все данные на экран\n";
+        cout << "6 - Сортировка по названию фирмы (алфавитная)\n";
+        cout << "7 - Сортировка по номеру счёта (числовая)\n";
+        cout << "8 - Перечень видов работ с их числом\n";
+        cout << "9 - Поиск по фирме (сортировка по дате)\n";
+        cout << "10 - Поиск по фирме (сортировка по объёму работ)\n";
         cout << "0 - Выход из программы\n";
         cout << "Выберите действие: ";
 
@@ -445,14 +590,14 @@ int main() {
 
         switch (choice) {
             case 1: loadDatabase(arr, n); break;
-            case 2: addRecord(arr, n); break;
-            case 3: deleteRecord(arr, n); break;
-            case 4: printAll(arr, n); break;
-            case 5: sortByName(arr, n); break;
-            case 6: sortByNumber(arr, n); break;
-            case 7: printWorkCounts(arr, n); break;
-            case 8: searchByFirmByDate(arr, n); break;
-            case 9: searchByFirmByVolume(arr, n); break;
+            case 3: addRecord(arr, n); break;
+            case 4: deleteRecord(arr, n); break;
+            case 5: printScheta(arr, n); break;
+            case 6: sortByName(arr, n); break;
+            case 7: sortByNumber(arr, n); break;
+            case 8: printWorkCounts(arr, n); break;
+            case 9: searchByFirmByDate(arr, n); break;
+            case 10: searchByFirmByVolume(arr, n); break;
             case 0: cout << "До свидания!\n"; return 0;
             default: cout << "Пункта меню с этим номером нет\n";
         }
