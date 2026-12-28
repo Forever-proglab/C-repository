@@ -158,7 +158,7 @@ void printHeader() {
     printSeparator();
 }
 
-void printRecord(const FIRMA& r, int i, int n) {
+void printRecord(const FIRMA r, int i, int n) {
     double sum = r.work.price * r.volume;
 
     ostringstream ds;
@@ -186,7 +186,7 @@ void printRecord(const FIRMA& r, int i, int n) {
 }
 
 // ---------- 2. Сохранение результатов обработки в файл ----------
-void saveScheta(const FIRMA arr[], int n, const char* fname) {
+void saveScheta(const FIRMA arr[], int n, const string fname) {
     ofstream f(fname);
     if (!f) {
         cout << "Не удалось открыть файл для записи: " << fname << endl;
@@ -257,7 +257,7 @@ void saveScheta(const FIRMA arr[], int n, const char* fname) {
     f.close();
     cout << "Результат сохранён в файл " << fname << endl;
 }
-void saveList(const FIRMA arr[], int n, const char* fname) {
+void saveList(const FIRMA arr[], int n, const string fname) {
     ofstream f(fname);
     if (!f) {
         cout << "Не удалось открыть файл для записи: " << fname << endl;
@@ -340,16 +340,16 @@ void printAll(const FIRMA arr[], int n) {
     cout << "Всего записей: " << n << endl;
 
 }
-void printScheta(const FIRMA arr[], int n) {
+void printScheta(const FIRMA a[], int n) {
     if (n == 0) {
         cout << "Данных нет. Сначала загрузите файл." << endl;
         return;
     }
     printHeader();
-    for (int i = 0; i < n; i++) printRecord(arr[i], i, n);
+    for (int i = 0; i < n; i++) printRecord(a[i], i, n);
     printSeparator();
     cout << "Всего записей: " << n << endl;
-    saveScheta(arr, n, "schetatable.txt");
+    saveScheta(a, n, "schetatable.txt");
 }
 
 // ---------- 3. Добавление записи ----------
@@ -364,20 +364,32 @@ void addRecord(FIRMA arr[], int& n) {
     if (!can){
         return;
     }
-    r.number = arr[n-1].number + 1;
-    cout << "Номер нового счёта - "<< r.number;
+    can=0;
+    while(can!=1){
+        can = 1;
+        cout << "Введите номер нового счета:\n";
+        cin >> r.number;
+        for (int cor = 0; cor < n; cor++){
+            if (arr[cor].number==r.number){
+                cout << "Счёт с этим номером уже существует, введите другой номер счета\n";
+                can=0;
+            }
+        
+    }
+
+    }
     cin.ignore(10000, '\n');
-    cout << "\nНазвание фирмы: ";
+    cout << "\nНазвание фирмы, вместо пробелов пишите _ : ";
     cin.getline(r.name, 50);
-    cout << "Вид работы: ";
+    cout << "Вид работы, вместо пробелов пишите _ : ";
     cin.getline(r.work.type, 50);
-    cout << "Единица измерения: ";
+    cout << "Единица измерения, вместо пробелов пишите _ : ";
     cin.getline(r.work.unit, 20);
-    cout << "Стоимость за единицу: ";
+    cout << "Стоимость за единицу, вместо пробелов пишите _ : ";
     cin >> r.work.price;
-    cout << "Дата исполнения (введите по порядку день, месяц, год через пробел либо на отдельных строках): ";
+    cout << "Дата исполнения (введите по порядку день, месяц, год через пробел или на отдельных строках): ";
     cin >> r.day >> r.month >> r.year;
-    cout << "Объём выполненной работы: ";
+    cout << "Объём выполненной работы, вместо пробелов пишите _ : ";
     cin >> r.volume;
     cin.ignore(10000, '\n');
     arr[n++] = r;
@@ -460,16 +472,16 @@ void sortByName(FIRMA ar[], int n) {
 }
 
 // ---------- 7. Числовая сортировка по номеру счёта ----------
-void sortByNumber(FIRMA arr[], int n) {
+void sortByNumber(FIRMA ar[], int n) {
     if (n == 0) { cout << "Данных нет." << endl; return; }
     for (int i = 0; i < n - 1; i++)
         for (int j = 0; j < n - 1 - i; j++)
-            if ((arr[j].work.price * arr[j].volume) < (arr[j+1].work.price * arr[j+1].volume)) {
-                FIRMA tmp = arr[j]; arr[j] = arr[j + 1]; arr[j + 1] = tmp;
+            if (ar[j].number < ar[j+1].number) {
+                FIRMA tmp = ar[j]; ar[j] = ar[j + 1]; ar[j + 1] = tmp;
             }
-    cout << "\nСписок, отсортированный по стоимости работ от большего к меньшему:\n";
-    printAll(arr, n);
-    saveList(arr, n, "sorted_by_number.txt");
+    cout << "\nСписок, отсортированный по номеру счета:\n";
+    printAll(ar, n);
+    saveList(ar, n, "sorted_by_number.txt");
 }
 
 // ---------- 8. Перечень видов работ с указанием их числа (сортировка по количеству) ----------
@@ -495,12 +507,12 @@ void printWorkCounts(const FIRMA arr[], int n) {
             if (wc[j].count < wc[j + 1].count) {
                 WorkCount tmp = wc[j]; wc[j] = wc[j + 1]; wc[j + 1] = tmp;
             }
-    cout << "\nПеречень видов работ (по убыванию количества):\n";
+    cout << "\nПеречень видов работ (по убыванию количества счетов):\n";
     for (int i = 0; i < m; i++)
         cout << wc[i].type<< " ---- "<< wc[i].count<<" счетов"<< endl;
     ofstream f("work_types.txt");
 
-    f << "Перечень видов работ (по убыванию количества):\n";
+    f << "Перечень видов работ (по убыванию количества счетов):\n";
     for (int i = 0; i < m; i++)
         f << wc[i].type<< " ---- "<< wc[i].count<<" счетов"<< endl;
     f.close();
@@ -570,6 +582,7 @@ int main() {
     int choice;
 
     loadDatabase(arr, n);
+    saveScheta(arr, n, "schetatable.txt");
 
     while (1) {
         
