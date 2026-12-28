@@ -14,8 +14,6 @@
 #include <sstream>
 using namespace std;
 int main(){
-    char t[100][100];
-    //ofstream f("scheta.txt");
     cout << "gh";
     return 0;
 }

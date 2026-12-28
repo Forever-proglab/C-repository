@@ -447,16 +447,16 @@ void editRecord(FIRMA arr[], int& n){
 }
 
 // ---------- 6. Алфавитная сортировка по названию фирмы ----------
-void sortByName(FIRMA arr[], int n) {
+void sortByName(FIRMA ar[], int n) {
     if (n == 0) { cout << "Данных нет." << endl; return; }
     for (int i = 0; i < n - 1; i++)
         for (int j = 0; j < n - 1 - i; j++)
-            if (strcmp(arr[j].name, arr[j + 1].name) > 0) {
-                FIRMA tmp = arr[j]; arr[j] = arr[j + 1]; arr[j + 1] = tmp;
+            if (strcmp(ar[j].name, ar[j + 1].name) > 0) {
+                FIRMA tmp = ar[j]; ar[j] = ar[j + 1]; ar[j + 1] = tmp;
             }
     cout << "\nСписок, отсортированный по названию фирмы:\n";
-    printAll(arr, n);
-    saveList(arr, n, "sorted_by_name.txt");
+    printAll(ar, n);
+    saveList(ar, n, "sorted_by_name.txt");
 }
 
 // ---------- 7. Числовая сортировка по номеру счёта ----------
