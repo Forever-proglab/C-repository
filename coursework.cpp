@@ -13,9 +13,7 @@
 #include <string>
 #include <sstream>
 using namespace std;
-fstream both;
-ifstream infile;
-ofstream outfile;
+
 struct date
 {
     int day;
@@ -67,11 +65,11 @@ string padL(const string& s, int width) {
     return s + string(width - w, ' ');
 }
 
-// Числа: дополнить пробелами СЛЕВА (выравнивание по правому краю)
+// Числа: дополнить пробелами СПРАВА (выравнивание по правому краю)
 string padR(const string& s, int width) {
     int w = visLen(s);
     if (w >= width) return s;
-    return string(width - w, ' ') + s;
+    return s + string(width - w, ' ');
 }
 
 // ---------- ячейки таблицы ----------
@@ -117,7 +115,7 @@ bool parseLine(char* buf, FIRMA& r) {
 void loadDatabase(FIRMA arr[], int& n) {
     ifstream f(DB_FILE);
     if (f.fail()) {
-        cout << "Не удалось открыть файл " << DB_FILE << ". Файл пустой или отсутствует." << endl;
+        cout << "Не удалось открыть файл " << DB_FILE << ". Файл пустой или отсутствует.\n";
         n = 0;
         return;
     }
@@ -129,7 +127,7 @@ void loadDatabase(FIRMA arr[], int& n) {
         if (parseLine(buf, r)) arr[n++] = r;
     }
     f.close();
-    cout << "Загружено записей: " << n << endl;
+    cout << "\nЗагружено "<< n << " записей из файла " << DB_FILE << endl;
 }
 
 void printSeparator() {
@@ -340,16 +338,17 @@ void printAll(const FIRMA arr[], int n) {
     cout << "Всего записей: " << n << endl;
 
 }
-void printScheta(const FIRMA a[], int n) {
+void printScheta(FIRMA a[], int n) {
     if (n == 0) {
         cout << "Данных нет. Сначала загрузите файл." << endl;
         return;
     }
+
     printHeader();
     for (int i = 0; i < n; i++) printRecord(a[i], i, n);
     printSeparator();
     cout << "Всего записей: " << n << endl;
-    saveScheta(a, n, "schetatable.txt");
+    //saveScheta(a, n, "schetatable.txt");
 }
 
 // ---------- 3. Добавление записи ----------
@@ -360,7 +359,7 @@ void addRecord(FIRMA arr[], int& n) {
     }
     FIRMA r;
     int can;
-    cout << "Если хотите отменить действие, введите 0\n"; cin >> can;
+    cout << "Если вы передумали добавлять запись в файл "<< DB_FILE<< ", введите 0\n"; cin >> can;
     if (!can){
         return;
     }
@@ -374,9 +373,7 @@ void addRecord(FIRMA arr[], int& n) {
                 cout << "Счёт с этим номером уже существует, введите другой номер счета\n";
                 can=0;
             }
-        
     }
-
     }
     cin.ignore(10000, '\n');
     cout << "\nНазвание фирмы, вместо пробелов пишите _ : ";
@@ -417,7 +414,7 @@ void deleteRecord(FIRMA arr[], int& n) {
         return;
     }
     int can;
-    cout << "Если хотите отменить действие, введите 0\n"; cin >> can;
+    cout << "Если вы передумали удалять запись из файла "<< DB_FILE<< ", введите 0\n"; cin >> can;
     if (!can){
         return;
     }
@@ -434,10 +431,9 @@ void deleteRecord(FIRMA arr[], int& n) {
     }
     for (int i = pos; i < n - 1; i++) arr[i] = arr[i + 1];
     n--;
-    string fname = "scheta.txt";
-    ofstream f(fname);
+    ofstream f(DB_FILE);
     if (!f) {
-        cout << "Не удалось открыть файл для записи: " << fname << endl;
+        cout << "Не удалось открыть файл для записи: " << DB_FILE << endl;
         return;
     }
     for (int i = 0; i < n; i++) {
@@ -447,16 +443,47 @@ void deleteRecord(FIRMA arr[], int& n) {
           << arr[i].volume << endl;
     }
     f.close();
-    cout << "Результат сохранён в файл " << fname << endl;
+    cout << "Результат сохранён в файл " << DB_FILE << endl;
     cout << "Запись с номером " << num <<" удалена." << endl;
 }
-void editRecord(FIRMA arr[], int& n){
+/*void editRecord(FIRMA arr[], int& n){
     if (n == 0) { 
         cout << "Данных нет." << endl; return; 
     }
-    int num; 
+    int num, choice; FIRMA r;
+
     cout << "Введите номер записи"; cin >> num;
-}
+    cin.ignore(10000, '\n');
+    int pos = -1;
+    for (int i = 0; i < n; i++)
+        if (arr[i].number == num) { pos = i; r=arr[i]; break; }
+    if (pos == -1) {
+        cout << "Счёт с номером " << num << " не найден." << endl;
+        return;
+    }
+    cout << "\nЧто вы хотите изменить в записи с номером " << num << " ?\n";
+        cout << "1 - Изменить название фирмы\n";
+        cout << "2 - Изменить вид работы\n";
+        cout << "3 - Изменить единицу измерения\n";
+        cout << "4 - Изменить цену за единицу работы\n";
+        cout << "5 - Изменить дату\n";
+        cout << "6 - Изменить объём работы\n";
+        cout << "Выберите действие(если хотите выйти в главное меню, введите 0): ";
+
+        cin >> choice;
+
+        switch (choice) {
+            case 1: loadDatabase(arr, n); break;
+            case 3: addRecord(arr, n); break;
+            case 4: deleteRecord(arr, n); break;
+            case 5: printScheta(arr, n); break;
+            case 6: sortByName(arr, n); break;
+            case 0: cout << "До свидания!\n"; return;
+            default: cout << "Пункта с этим номером нет.\n"; return;
+        }
+    
+    
+}*/
 
 // ---------- 6. Алфавитная сортировка по названию фирмы ----------
 void sortByName(FIRMA ar[], int n) {
@@ -508,13 +535,62 @@ void printWorkCounts(const FIRMA arr[], int n) {
                 WorkCount tmp = wc[j]; wc[j] = wc[j + 1]; wc[j + 1] = tmp;
             }
     cout << "\nПеречень видов работ (по убыванию количества счетов):\n";
-    for (int i = 0; i < m; i++)
-        cout << wc[i].type<< " ---- "<< wc[i].count<<" счетов"<< endl;
-    ofstream f("work_types.txt");
+    
+    cout << "+" << string(W_NAME, '-')
+         << "+" << string(W_TYPE, '-')
+         << "+" << "\n";
+    cout << "|" << cellText("Вид работы", W_NAME)
+         << "|" << cellText("Количество счетов", W_TYPE)
+         << "|\n";
+    cout << "+" << string(W_NAME, '-')
+         << "+" << string(W_TYPE, '-')
+         << "+" << "\n";
+    for (int i = 0; i < m; i++) {
 
+     cout << "|" << cellText(wc[i].type, W_NAME)
+         << "|" << cellNum(wc[i].count, W_TYPE)
+         << "|" << "\n";
+        if (i < (m-1)){
+
+         cout << "+" << string(W_NAME, '-')
+         << "+" << string(W_TYPE, '-')
+         << "+" << "\n";
+
+        }
+}
+    cout << "+" << string(W_NAME, '-')
+         << "+" << string(W_TYPE, '-')
+         << "+" << "\n";
+    ofstream f("work_types.txt");
+    if (!f) {
+        cout << "Не удалось открыть файл для записи: work_types.txt"<<endl;
+        return;
+    }
     f << "Перечень видов работ (по убыванию количества счетов):\n";
-    for (int i = 0; i < m; i++)
-        f << wc[i].type<< " ---- "<< wc[i].count<<" счетов"<< endl;
+    
+    f << "+" << string(W_NAME, '-')
+         << "+" << string(W_TYPE, '-')
+         << "+" << "\n";
+    f << "|" << cellText("Вид работы", W_NAME)
+         << "|" << cellText("Количество счетов", W_TYPE)
+         << "|\n";
+    f << "+" << string(W_NAME, '-')
+         << "+" << string(W_TYPE, '-')
+         << "+" << "\n";
+    for (int i = 0; i < m; i++) {
+
+     f << "|" << cellText(wc[i].type, W_NAME)
+         << "|" << cellNum(wc[i].count, W_TYPE)
+         << "|" << "\n";
+        if (i < (m-1)){
+         f << "+" << string(W_NAME, '-')
+         << "+" << string(W_TYPE, '-')
+         << "+" << "\n";
+        }
+}
+    f << "+" << string(W_NAME, '-')
+         << "+" << string(W_TYPE, '-')
+         << "+" << "\n";
     f.close();
     cout << "Результат сохранён в файл work_types.txt" << endl;
 }
@@ -541,7 +617,7 @@ void searchByFirmByDate(const FIRMA arr[], int n) {
     }
     for (int i = 0; i < m - 1; i++)
         for (int j = 0; j < m - 1 - i; j++)
-            if (dateKey(tmp[j]) > dateKey(tmp[j + 1])) {
+            if (dateKey(tmp[j]) < dateKey(tmp[j + 1])) {
                 FIRMA t = tmp[j]; tmp[j] = tmp[j + 1]; tmp[j + 1] = t;
             }
     cout << "\nРезультат поиска (сортировка по дате исполнения):\n";
@@ -582,12 +658,19 @@ int main() {
     int choice;
 
     loadDatabase(arr, n);
+    for (int i = 0; i < n; i++){
+        for (int j = (i+1); j < n; j++){
+            if (arr[i].number==arr[j].number) {cout << "В файле "<<DB_FILE<<" есть счета с одинаковыми номерами. Исправьте это, номера не должны повторяться";
+                return 0;
+            }
+        }
+    }
     saveScheta(arr, n, "schetatable.txt");
 
     while (1) {
         
         cout << "\n================= ГЛАВНОЕ МЕНЮ =================\n";
-        cout << "1 - Перезагрузить базу из файла\n";
+        cout << "1 - Перезагрузить базу из файла scheta.txt\n";
         cout << "3 - Добавить запись\n";
         cout << "4 - Удалить запись\n";
         cout << "5 - Вывести все данные на экран\n";
@@ -614,6 +697,9 @@ int main() {
             case 0: cout << "До свидания!\n"; return 0;
             default: cout << "Пункта меню с этим номером нет\n";
         }
+        loadDatabase(arr, n);
+        saveScheta(arr, n, "schetatable.txt");
+
     };
 
     return 0;
